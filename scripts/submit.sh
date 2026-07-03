@@ -1,10 +1,10 @@
 #!/bin/bash
 
 function solve(){
-disr_delta_list="0.6"
+disr_delta_list="0.9"
 # isr_delta_list="0.15 0.45 0.75"
 threshold_list="0.01"
-alpha_list="0.15 0.25"
+alpha_list="0.15 0.30 0.45 0.60 0.75 0.90 1.05"
 
 for threshold in ${threshold_list}
 do
@@ -27,6 +27,7 @@ sbatch -o $logfile \
     -p bii \
     -A nssac_students \
     -J "io_disruption_lp" \
+    --mail-user=gfr6rd@virginia.edu \
     run_proc.sbatch
 
 
