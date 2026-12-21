@@ -3,12 +3,12 @@ import pandas as pd
 from pdb import set_trace
 
 
-threshold = 0.01
-cf_thresh = 1e-5
+
 
 def load_data():
     
-   
+    threshold = 0.01
+    cf_thresh = 1e-5
     mrio_path = "/project/bii_nssac/people/anil/DPI/SCD/GTAP12/raw_gtap12_dataset/2023/MRIOT.csv"
     table = pd.read_csv(mrio_path)
     regions_path = "/project/bii_nssac/people/anil/DPI/SCD/GTAP12/RegionGTAP12.csv"
@@ -58,8 +58,7 @@ def load_data():
     # z_disr = res_disr['z_star']
     # h_disr = res_disr['h_star']
     
-    
-    set_trace()
+
 
     return firms, hh_nodes, firm_edges, hh_edges, sectors, A_cf, prim_cf, primary_inp, z_mrio, h_mrio, sector_dict 
 

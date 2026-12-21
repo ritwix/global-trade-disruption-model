@@ -2,7 +2,7 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-def export_legend(ax, filename="../plots/gtap12_2023/mideast/realloc/top5_out_loss_methods_legend_v_beta.pdf"):
+def export_legend(ax, filename="../plots/camera_ready/top5_out_loss_methods_legend_v_delta.pdf"):
     handles, labels = ax.get_legend_handles_labels()
     legend = plt.legend(handles, labels, ncols=1, #len(labels)s, 
                         bbox_to_anchor=(0,2.2),

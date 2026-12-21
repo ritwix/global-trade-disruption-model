@@ -15,11 +15,14 @@ W_max = 1e2
 # =============================================================================
 model.F = pe.Set(
     initialize=firm_nodes, 
-    doc="Set of all individual producing firms or industry nodes in the network."
+    doc="Set of all individual producing firms or industry nodes in the network. Each node is a (country, sector) pair." 
+    "From Global Trade Analysis Project (GTAP-12): Countries are Regions in https://www.gtap.agecon.purdue.edu/databases/regions.aspx"
+    "Sector descriptions are found here. https://www.gtap.agecon.purdue.edu/databases/contribute/detailedsector.asp"
 )
 model.H = pe.Set(
     initialize=hh_nodes, 
-    doc="Set of all household or final demand nodes consuming final goods."
+    doc="Set of all household or final demand nodes consuming final goods. Each node is a final demand region, i.e., a country."
+    "From Global Trade Analysis Project (GTAP-12): Countries are Regions in https://www.gtap.agecon.purdue.edu/databases/regions.aspx"
 )
 model.E_I = pe.Set(
     initialize=int_edges, 
@@ -29,11 +32,12 @@ model.E_I = pe.Set(
 model.E_H = pe.Set(
     initialize=final_edges, 
     dimen=2, 
-    doc="Set of directed edges (i, r) representing final demand supply links from firms to households."
+    doc="Set of directed edges (i, r) representing final demand supply links from firm nodes to final demand nodes."
 )
 model.S = pe.Set(
     initialize=sectors, 
-    doc="Set of economic macro-sectors or product types that partition firms."
+    doc="Set of economic macro-sectors or product types that partition firm set."
+    "Sector descriptions are found here. https://www.gtap.agecon.purdue.edu/databases/contribute/detailedsector.asp"
 )
 
 # =============================================================================
@@ -61,13 +65,13 @@ model.Z_mrio = pe.Param(
     model.E_I, 
     mutable=True, 
     initialize=z_mrio,
-    doc="Baseline/historical intermediate flow capacities along supply edge (j, i) under normal conditions."
+    doc="Baseline intermediate flow capacities along supply edge (j, i) under normal conditions."
 )
 model.H_mrio = pe.Param(
     model.E_H, 
     mutable=True, 
     initialize=h_mrio,
-    doc="Baseline/historical final demand capacities along edge (i, r) under normal conditions."
+    doc="Baseline final demand capacities along edge (i, r) under normal conditions."
 )
 model.W_max = pe.Param(
     initialize=W_max, 
@@ -100,6 +104,9 @@ model.x = pe.Var(
 )
 
 def z_bounds_rule(m, i, j):
+    '''
+    Intermediate demand flows are bounded by capacities, by default, the baseline values.
+    '''
     return (0, m.Z_mrio[i, j])
 model.z = pe.Var(
     model.E_I, 
@@ -108,6 +115,9 @@ model.z = pe.Var(
 )
 
 def h_bounds_rule(m, i, j):
+    '''
+    Final demand flows are bounded by capacities, by default, the baseline values.
+    '''
     return (0, m.H_mrio[i, j])
 model.h = pe.Var(
     model.E_H, 
@@ -116,6 +126,9 @@ model.h = pe.Var(
 )
 
 def e_bounds_rule(m, S, i):
+    '''
+    Each wasted flow slack is bounded by some bound W_max to reduce approximation error of the Leontief equilibrium."
+    '''
     return (0, m.W_max)
 model.epsilon = pe.Var(
     model.S, model.F, 
@@ -175,7 +188,7 @@ def cons_flow_rule(m, i):
 model.cons_flow_con = pe.Constraint(
     model.F, 
     rule=cons_flow_rule,
-    doc="Conservation of flow: Outgoing intermediate trade and consumer demand shipments must equal total production output."
+    doc="Conservation of flow: Outgoing intermediate and final demand flows must equal total production output."
 )
 
 solver = SolverFactory('gurobi') # only gurobi is available in

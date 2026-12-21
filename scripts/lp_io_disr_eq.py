@@ -273,7 +273,8 @@ def solve_io_disr_sequence(firm_nodes, hh_nodes, firm_edges, hh_edges,
                 'x_star': x_results, 
                 'z_star': z_results,
                 'h_star': h_results,
-                'e_star': e_results
+                'e_star': e_results,
+                'obj': model.objVal
             }
             
             with open(res_name_str, "wb") as fout:
@@ -506,11 +507,15 @@ def main(args):
     logger.setLevel(logging.INFO)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")  
-    logfilename = f"/project/biocomplexity/ritwick/supply_chain/logs/gtap12_2023/mideast/realloc/lp_io_eq_qtr_gas_t{args.threshold}_coeff{args.cf_thresh}_d{args.delta}_alpha{args.alpha_desc}_{args.alpha}_beta{args.beta}_{args.beta_firms}_l1{args.l1}_l2{args.l2}_l3{args.l3}_w{args.waste_ub}_hhbound{args.hh_sector}_t{timestamp}.log"
+    logfilename = f"/project/biocomplexity/ritwick/supply_chain/logs/sensitivity/obj/lp_io_eq_qtr_gas_t{args.threshold}_coeff{args.cf_thresh}_d{args.delta}_alpha{args.alpha_desc}_{args.alpha}_beta{args.beta}_{args.beta_firms}_l1{args.l1}_l2{args.l2}_l3{args.l3}_w{args.waste_ub}_hhbound{args.hh_sector}_topgas{args.top_gas}_t{timestamp}.log"
     handler = logging.FileHandler(logfilename)
     formatter = logging.Formatter("%(asctime)s %(levelname)s: %(message)s")
     handler.setFormatter(formatter)
     logger.addHandler(handler)
+
+    logger.info("Arguments: \n")
+    logger.info(args)
+    logger.info("\n")
     
     logger.info(f"Network Flow Threshold: {args.threshold}")
 
@@ -623,8 +628,11 @@ def main(args):
 
     # Increase flow capacity using alpha
     # Construct alpha edges
+    top_gas_ctry = args.top_gas.split(",")
     
-    top_gas_firms = "usa_gas,rus_gas,nor_gas,can_gas,aus_gas,dza_gas".split(",")
+    top_gas_firms = [ctry  + "_gas" for ctry in top_gas_ctry]
+    logger.info(f"Top Gas firms: {top_gas_firms}")
+    # top_gas_firms = "usa_gas,rus_gas,nor_gas,can_gas,aus_gas,dza_gas".split(",")
     if args.alpha_desc == "global":
         alpha_edges = firm_edges
         alpha_hh_edges = hh_edges
@@ -725,7 +733,7 @@ def main(args):
 
     logger.info("Calling the LP solver method.")
 
-    res_name = f"/project/biocomplexity/ritwick/supply_chain/results/gtap12_2023/mideast/realloc/lp_io_eq_qtr_gas_t{args.threshold}musd_coeff{args.cf_thresh}_alpha{args.alpha_desc}_beta{args.beta_firms}_t{timestamp}"
+    res_name = f"/project/biocomplexity/ritwick/supply_chain/results/sensitivity/obj/lp_io_eq_qtr_gas_t{args.threshold}musd_coeff{args.cf_thresh}_alpha{args.alpha_desc}_beta{args.beta_firms}_topgas{args.top_gas}_t{timestamp}"
     solve_io_disr_sequence(
         firms,
         hh_nodes,
@@ -822,8 +830,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--disr_path", type=str, default="../results/gtap12_2023/mideast/lp_io_eq_qtr_gas_t0.01musd_coeff1e-05_alpha_beta_t20260404_152426_set0.3_0.0_0.0_l11.0_l21.0_l31e-06_w100.0.pkl", help="Path to disruption solution."
     )
-
+    parser.add_argument(
+        "--top_gas", type=str, default="usa,rus,nor,can,aus,dza"
+    )
+    
     args = parser.parse_args()
+    
     main(args)
             
         
